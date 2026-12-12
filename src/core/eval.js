@@ -219,8 +219,11 @@ function* evalWith(literal, env) {
       if (path.includes(undefined)) continue;
       let next;
       if (target.head.name === 'input') next = ctx.derive({ input: setAtPath(ctx.input, path, v) });
-      else if (target.head.name === 'data') next = ctx.derive({ data: setAtPath(ctx.data, path, v) });
-      else continue;
+      else if (target.head.name === 'data') {
+        // The replacement stands in the base document; `overrides` records where, so a walk over the rule tree
+        // (L019-virtual-docs) knows the document there is replaced, not merged with the rules under it.
+        next = ctx.derive({ data: setAtPath(ctx.data, path, v), overrides: [...(ctx.overrides ?? []), path] });
+      } else continue;
       yield* apply(index + 1, next, e2);
     }
   }
